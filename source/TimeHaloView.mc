@@ -16,6 +16,7 @@ class TimeHaloView extends WatchUi.WatchFace {
     private var _animating as Boolean = false;
     private var _firstFrame as Boolean = false;
     private var _startedAt as Number = 0;
+    private var _durationMs as Number = TimeHaloDial.ANIMATION_DURATION_MS;
 
     function initialize() {
         WatchFace.initialize();
@@ -25,7 +26,7 @@ class TimeHaloView extends WatchUi.WatchFace {
     }
 
     function onLayout(dc as Dc) as Void {
-        _dial = new TimeHaloDial(dc.getWidth(), dc.getHeight());
+        _dial = new TimeHaloDial(dc.getWidth(), dc.getHeight(), _settings.color);
         _layout = new TimeHaloLayout(dc.getWidth(), dc.getHeight());
     }
 
@@ -55,6 +56,8 @@ class TimeHaloView extends WatchUi.WatchFace {
         }
 
         _details.invalidateWeather();
+        // Take the selected speed at the start of each animation.
+        _durationMs = _settings.durationMs;
         _firstFrame = true;
         _animating = true;
         // Timers must start in a high-power lifecycle callback.
@@ -88,9 +91,9 @@ class TimeHaloView extends WatchUi.WatchFace {
                 _startedAt = System.getTimer();
                 _firstFrame = false;
             }
-            elapsed = System.getTimer() - _startedAt;
-            if (elapsed >= TimeHaloDial.ANIMATION_DURATION_MS) {
-                elapsed = TimeHaloDial.ANIMATION_DURATION_MS;
+            var realElapsed = System.getTimer() - _startedAt;
+            elapsed = TimeHaloAnimation.referenceElapsed(realElapsed, _durationMs);
+            if (realElapsed >= _durationMs) {
                 stopAnimation();
             }
         }
@@ -116,6 +119,10 @@ class TimeHaloView extends WatchUi.WatchFace {
         var settings = new TimeHaloPreferences();
         if (settings.showWeather != _settings.showWeather) {
             _details.invalidateWeather();
+        }
+        var dial = _dial;
+        if (dial != null && settings.color != _settings.color) {
+            dial.setColorTheme(settings.color);
         }
         _settings = settings;
     }

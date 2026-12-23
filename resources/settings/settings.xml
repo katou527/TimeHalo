@@ -1,4 +1,20 @@
 <settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <setting propertyKey="@Properties.ColorTheme" title="@Strings.ColorThemeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ThemeIceCyan</listEntry>
+            <listEntry value="1">@Strings.ThemePureWhite</listEntry>
+            <listEntry value="2">@Strings.ThemeMintGreen</listEntry>
+            <listEntry value="3">@Strings.ThemeWarmGold</listEntry>
+            <listEntry value="4">@Strings.ThemeSakuraPink</listEntry>
+            <listEntry value="5">@Strings.ThemeLavender</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.AnimationSpeed" title="@Strings.AnimationSpeedTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.SpeedNormal</listEntry>
+            <listEntry value="2">@Strings.SpeedSlow</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.ShowWeather" title="@Strings.ShowWeatherTitle">
         <settingConfig type="boolean" />
     </setting>
