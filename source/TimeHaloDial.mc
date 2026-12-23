@@ -95,6 +95,10 @@ class TimeHaloDial {
             startX = endX;
             startY = endY;
         }
+
+        // A subtle head dot, centered exactly on the bright trail.
+        dc.setColor(TimeHaloColors.scale(_palette.haloTrail, brightness), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(_centerX + startX * HALO_RADIUS, _centerY + startY * HALO_RADIUS, pixelSize(0.009f));
     }
 
     private function drawHaloSector(dc as Dc, startX as Float, startY as Float,
