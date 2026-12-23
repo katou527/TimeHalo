@@ -4,4 +4,9 @@
     <property id="ForegroundColor" type="number">0xFF0000</property>
     <property id="UseMilitaryFormat" type="boolean">false</property>
 
+    <property id="ShowWeather" type="boolean">true</property>
+    <property id="ShowSteps" type="boolean">true</property>
+    <property id="ShowHeartRate" type="boolean">true</property>
+    <property id="ShowNotifications" type="boolean">true</property>
+    <property id="ShowBattery" type="boolean">true</property>
 </properties>

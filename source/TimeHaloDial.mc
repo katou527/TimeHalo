@@ -54,6 +54,14 @@ class TimeHaloDial {
         }
     }
 
+    function detailsColor(elapsed as Number, highPower as Boolean) as Number {
+        var brightness = progressBetween(elapsed, LIGHT_FADE_START_MS, ANIMATION_DURATION_MS);
+        if (!highPower) {
+            brightness *= SLEEP_BRIGHTNESS;
+        }
+        return scaleColor(MINUTE_COLOR, brightness);
+    }
+
     private function drawHalo(dc as Dc, headAngle as Float, sweep as Float, brightness as Float) as Void {
         var tail = sweep < HALO_TAIL_DEGREES ? sweep : HALO_TAIL_DEGREES;
         var x = pointX(headAngle, HALO_RADIUS);

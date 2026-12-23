@@ -3,6 +3,7 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 class TimeHaloApp extends Application.AppBase {
+    private var _view as TimeHaloView? = null;
 
     function initialize() {
         AppBase.initialize();
@@ -18,11 +19,16 @@ class TimeHaloApp extends Application.AppBase {
 
     // Return the initial view of your application here
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [ new TimeHaloView() ];
+        _view = new TimeHaloView();
+        return [ _view as TimeHaloView ];
     }
 
     // New app settings have been received so trigger a UI update
     function onSettingsChanged() as Void {
+        var view = _view;
+        if (view != null) {
+            view.applySettings();
+        }
         WatchUi.requestUpdate();
     }
 

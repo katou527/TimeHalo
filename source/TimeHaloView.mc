@@ -9,6 +9,9 @@ class TimeHaloView extends WatchUi.WatchFace {
 
     private var _timer as Timer.Timer;
     private var _dial as TimeHaloDial? = null;
+    private var _layout as TimeHaloLayout? = null;
+    private var _details as TimeHaloDetails;
+    private var _settings as TimeHaloPreferences;
     private var _visible as Boolean = false;
     private var _animating as Boolean = false;
     private var _firstFrame as Boolean = false;
@@ -17,10 +20,13 @@ class TimeHaloView extends WatchUi.WatchFace {
     function initialize() {
         WatchFace.initialize();
         _timer = new Timer.Timer();
+        _details = new TimeHaloDetails();
+        _settings = new TimeHaloPreferences();
     }
 
     function onLayout(dc as Dc) as Void {
         _dial = new TimeHaloDial(dc.getWidth(), dc.getHeight());
+        _layout = new TimeHaloLayout(dc.getWidth(), dc.getHeight());
     }
 
     function onShow() as Void {
@@ -48,6 +54,7 @@ class TimeHaloView extends WatchUi.WatchFace {
             return;
         }
 
+        _details.invalidateWeather();
         _firstFrame = true;
         _animating = true;
         // Timers must start in a high-power lifecycle callback.
@@ -94,7 +101,22 @@ class TimeHaloView extends WatchUi.WatchFace {
 
         var dial = _dial as TimeHaloDial;
         var clock = System.getClockTime();
+        var detailsColor = dial.detailsColor(elapsed, highPower);
+        if (detailsColor != Graphics.COLOR_BLACK) {
+            dc.setColor(detailsColor, Graphics.COLOR_BLACK);
+            _details.draw(dc, _layout as TimeHaloLayout, detailsColor, System.getDeviceSettings(), _settings);
+        }
+
+        // The clock hands remain above the information, as on an analog dial.
         dial.draw(dc, elapsed, clock.hour, clock.min, highPower);
         dc.setAntiAlias(false);
+    }
+
+    function applySettings() as Void {
+        var settings = new TimeHaloPreferences();
+        if (settings.showWeather != _settings.showWeather) {
+            _details.invalidateWeather();
+        }
+        _settings = settings;
     }
 }

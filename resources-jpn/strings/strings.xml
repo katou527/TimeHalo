@@ -1,0 +1,8 @@
+<strings>
+    <string id="AppName">TimeHalo</string>
+    <string id="ShowWeatherTitle">天気を表示</string>
+    <string id="ShowStepsTitle">歩数を表示</string>
+    <string id="ShowHeartRateTitle">心拍を表示</string>
+    <string id="ShowNotificationsTitle">通知を表示</string>
+    <string id="ShowBatteryTitle">バッテリーを表示</string>
+</strings>
