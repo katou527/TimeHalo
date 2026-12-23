@@ -7,6 +7,9 @@
     <string id="ThemeWarmGold">Warm Gold</string>
     <string id="ThemeSakuraPink">Sakura Pink</string>
     <string id="ThemeLavender">Lavender</string>
+    <string id="AnimationSpeedTitle">Animation speed</string>
+    <string id="SpeedNormal">Normal</string>
+    <string id="SpeedSlow">Slow</string>
     <string id="ShowWeatherTitle">Show weather</string>
     <string id="ShowStepsTitle">Show steps</string>
     <string id="ShowHeartRateTitle">Show heart rate</string>

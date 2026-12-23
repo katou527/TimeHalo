@@ -9,6 +9,12 @@
             <listEntry value="5">@Strings.ThemeLavender</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.AnimationSpeed" title="@Strings.AnimationSpeedTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.SpeedNormal</listEntry>
+            <listEntry value="2">@Strings.SpeedSlow</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.ShowWeather" title="@Strings.ShowWeatherTitle">
         <settingConfig type="boolean" />
     </setting>

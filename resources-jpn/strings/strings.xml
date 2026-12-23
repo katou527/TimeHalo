@@ -7,6 +7,9 @@
     <string id="ThemeWarmGold">Warm Gold（金色）</string>
     <string id="ThemeSakuraPink">Sakura Pink（ピンク）</string>
     <string id="ThemeLavender">Lavender（紫）</string>
+    <string id="AnimationSpeedTitle">アニメーション速度</string>
+    <string id="SpeedNormal">普通</string>
+    <string id="SpeedSlow">遅い</string>
     <string id="ShowWeatherTitle">天気を表示</string>
     <string id="ShowStepsTitle">歩数を表示</string>
     <string id="ShowHeartRateTitle">心拍を表示</string>

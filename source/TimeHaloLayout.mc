@@ -18,9 +18,9 @@ class TimeHaloLayout {
         side = width < height ? width : height;
         centerX = width / 2.0f;
         centerY = height / 2.0f;
-        weatherY = centerY - side * 0.28f;
+        weatherY = centerY - side * 0.305f;
         dateY = centerY - side * 0.19f;
-        statusY = centerY + side * 0.19f;
+        statusY = centerY + side * 0.17f;
         detailsWidth = side * 0.64f;
         dateHeight = side * 0.080f;
         statusHeight = side * 0.075f;
@@ -29,7 +29,7 @@ class TimeHaloLayout {
     }
 
     function statusRowY(row as Number) as Float {
-        return statusY + row * side * 0.11f;
+        return statusY + row * side * 0.13f;
     }
 
     function statusColumnOffset() as Float {

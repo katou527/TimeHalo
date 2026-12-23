@@ -5,6 +5,7 @@
     <property id="UseMilitaryFormat" type="boolean">false</property>
 
     <property id="ColorTheme" type="number">0</property>
+    <property id="AnimationSpeed" type="number">1</property>
     <property id="ShowWeather" type="boolean">true</property>
     <property id="ShowSteps" type="boolean">true</property>
     <property id="ShowHeartRate" type="boolean">true</property>
