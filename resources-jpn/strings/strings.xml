@@ -1,5 +1,12 @@
 <strings>
     <string id="AppName">TimeHalo</string>
+    <string id="ColorThemeTitle">表示色</string>
+    <string id="ThemeIceCyan">Ice Cyan（水色）</string>
+    <string id="ThemePureWhite">Pure White（白）</string>
+    <string id="ThemeMintGreen">Mint Green（ミント）</string>
+    <string id="ThemeWarmGold">Warm Gold（金色）</string>
+    <string id="ThemeSakuraPink">Sakura Pink（ピンク）</string>
+    <string id="ThemeLavender">Lavender（紫）</string>
     <string id="ShowWeatherTitle">天気を表示</string>
     <string id="ShowStepsTitle">歩数を表示</string>
     <string id="ShowHeartRateTitle">心拍を表示</string>

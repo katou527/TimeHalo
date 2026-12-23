@@ -25,7 +25,7 @@ class TimeHaloView extends WatchUi.WatchFace {
     }
 
     function onLayout(dc as Dc) as Void {
-        _dial = new TimeHaloDial(dc.getWidth(), dc.getHeight());
+        _dial = new TimeHaloDial(dc.getWidth(), dc.getHeight(), _settings.color);
         _layout = new TimeHaloLayout(dc.getWidth(), dc.getHeight());
     }
 
@@ -116,6 +116,10 @@ class TimeHaloView extends WatchUi.WatchFace {
         var settings = new TimeHaloPreferences();
         if (settings.showWeather != _settings.showWeather) {
             _details.invalidateWeather();
+        }
+        var dial = _dial;
+        if (dial != null && settings.color != _settings.color) {
+            dial.setColorTheme(settings.color);
         }
         _settings = settings;
     }

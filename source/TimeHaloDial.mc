@@ -14,20 +14,22 @@ class TimeHaloDial {
     const HALO_RADIUS = 0.970f;
     const HALO_TAIL_DEGREES = 60.0f;
     const HALO_SEGMENTS = 16;
-    const MAJOR_TICK_COLOR = 0x00EAF5;
-    const MINOR_TICK_COLOR = 0x00B0BE;
-    const HOUR_COLOR = 0x9CF5F8;
-    const MINUTE_COLOR = 0x00DDEA;
     const SLEEP_BRIGHTNESS = 0.22f;
 
     private var _centerX as Float;
     private var _centerY as Float;
     private var _radius as Float;
+    private var _palette as TimeHaloPalette;
 
-    function initialize(width as Number, height as Number) {
+    function initialize(width as Number, height as Number, color as Number) {
         _centerX = width / 2.0f;
         _centerY = height / 2.0f;
         _radius = (width < height ? width : height) / 2.0f;
+        _palette = new TimeHaloPalette(color);
+    }
+
+    function setColorTheme(color as Number) as Void {
+        _palette = new TimeHaloPalette(color);
     }
 
     function draw(dc as Dc, elapsed as Number, hours as Number,
@@ -59,7 +61,7 @@ class TimeHaloDial {
         if (!highPower) {
             brightness *= SLEEP_BRIGHTNESS;
         }
-        return scaleColor(MINUTE_COLOR, brightness);
+        return TimeHaloColors.scale(_palette.minuteHand, brightness);
     }
 
     private function drawHalo(dc as Dc, headAngle as Float, sweep as Float, brightness as Float) as Void {
@@ -70,19 +72,19 @@ class TimeHaloDial {
         // Paint the soft glow first so the bright edge joins the light head.
         for (var ring = 6; ring >= 1; ring -= 1) {
             var intensity = 1.0f - ring / 7.0f;
-            dc.setColor(scaleColor(0x00727D, brightness * intensity * intensity), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(TimeHaloColors.scale(_palette.haloGlow, brightness * intensity * intensity), Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(x, y, pixelSize(0.017f + ring * 0.0033f));
         }
 
         if (tail >= 1.0f) {
             // Layer three radial bands, darkening towards the trailing end.
             // Angles are Garmin's CCW degrees from 3 o'clock.
-            drawHaloBand(dc, headAngle, tail, brightness, HALO_RADIUS, 0.052f, 0x00313A);
+            drawHaloBand(dc, headAngle, tail, brightness, HALO_RADIUS, 0.052f, _palette.haloOuter);
             drawHaloFill(dc, headAngle, tail, brightness);
-            drawHaloBand(dc, headAngle, tail, brightness, HALO_RADIUS, 0.012f, 0x9AF4F8);
+            drawHaloBand(dc, headAngle, tail, brightness, HALO_RADIUS, 0.012f, _palette.haloTrail);
         }
 
-        dc.setColor(scaleColor(0xB2FAFF, brightness), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(TimeHaloColors.scale(_palette.haloHead, brightness), Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x, y, pixelSize(0.017f));
     }
 
@@ -97,7 +99,7 @@ class TimeHaloDial {
             var start = headAngle - (i + 1) * step;
             var end = headAngle - i * step;
             var remaining = 1.0f - (i + 0.5f) / HALO_SEGMENTS;
-            dc.setColor(scaleColor(0x005D68, brightness * remaining * remaining),
+            dc.setColor(TimeHaloColors.scale(_palette.haloFill, brightness * remaining * remaining),
                         Graphics.COLOR_TRANSPARENT);
             dc.fillPolygon([
                 [pointX(start, inner), pointY(start, inner)],
@@ -119,7 +121,7 @@ class TimeHaloDial {
             var endDegree = arcDegree(end);
             if (startDegree != endDegree) {
                 var remaining = 1.0f - (i + 0.5f) / HALO_SEGMENTS;
-                dc.setColor(scaleColor(color, brightness * remaining * remaining), Graphics.COLOR_TRANSPARENT);
+                dc.setColor(TimeHaloColors.scale(color, brightness * remaining * remaining), Graphics.COLOR_TRANSPARENT);
                 dc.drawArc(_centerX, _centerY, _radius * radius,
                            Graphics.ARC_CLOCKWISE, startDegree, endDegree);
             }
@@ -143,7 +145,7 @@ class TimeHaloDial {
             var major = tick % 3 == 0;
             var angle = tick * 30.0f;
             dc.setPenWidth(pixelSize(major ? 0.012f : 0.006f));
-            dc.setColor(scaleColor(major ? MAJOR_TICK_COLOR : MINOR_TICK_COLOR,
+            dc.setColor(TimeHaloColors.scale(major ? _palette.majorTick : _palette.minorTick,
                                    brightness * reveal), Graphics.COLOR_TRANSPARENT);
             dc.drawLine(pointX(angle, major ? 0.910f : 0.925f),
                         pointY(angle, major ? 0.910f : 0.925f),
@@ -156,12 +158,12 @@ class TimeHaloDial {
         var hourAngle = (hours % 12 + minutes / 60.0f) * 30.0f;
         var minuteAngle = minutes * 6.0f;
 
-        drawHand(dc, hourAngle, 0.580f, 0.022f, HOUR_COLOR, brightness);
-        drawHand(dc, minuteAngle, 0.820f, 0.014f, MINUTE_COLOR, brightness);
+        drawHand(dc, hourAngle, 0.580f, 0.022f, _palette.hourHand, brightness);
+        drawHand(dc, minuteAngle, 0.820f, 0.014f, _palette.minuteHand, brightness);
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(_centerX, _centerY, pixelSize(0.025f));
-        dc.setColor(scaleColor(HOUR_COLOR, brightness), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(TimeHaloColors.scale(_palette.hourHand, brightness), Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(_centerX, _centerY, pixelSize(0.015f));
     }
 
@@ -170,7 +172,7 @@ class TimeHaloDial {
         var x = pointX(angle, length);
         var y = pointY(angle, length);
         var pen = pixelSize(width);
-        dc.setColor(scaleColor(color, brightness), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(TimeHaloColors.scale(color, brightness), Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(pen);
         dc.drawLine(_centerX, _centerY, x, y);
     }
@@ -201,12 +203,5 @@ class TimeHaloDial {
             return 1.0f;
         }
         return (elapsed - start).toFloat() / (end - start);
-    }
-
-    private function scaleColor(color as Number, brightness as Float) as Number {
-        var r = (((color >> 16) & 0xFF) * brightness).toNumber();
-        var g = (((color >> 8) & 0xFF) * brightness).toNumber();
-        var b = ((color & 0xFF) * brightness).toNumber();
-        return (r << 16) | (g << 8) | b;
     }
 }

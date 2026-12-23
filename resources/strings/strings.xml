@@ -1,5 +1,12 @@
 <strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <string id="AppName">TimeHalo</string>
+    <string id="ColorThemeTitle">Display color</string>
+    <string id="ThemeIceCyan">Ice Cyan</string>
+    <string id="ThemePureWhite">Pure White</string>
+    <string id="ThemeMintGreen">Mint Green</string>
+    <string id="ThemeWarmGold">Warm Gold</string>
+    <string id="ThemeSakuraPink">Sakura Pink</string>
+    <string id="ThemeLavender">Lavender</string>
     <string id="ShowWeatherTitle">Show weather</string>
     <string id="ShowStepsTitle">Show steps</string>
     <string id="ShowHeartRateTitle">Show heart rate</string>

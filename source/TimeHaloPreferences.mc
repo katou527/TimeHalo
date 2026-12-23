@@ -2,10 +2,12 @@ import Toybox.Application;
 import Toybox.Lang;
 
 class TimeHaloPreferences {
+    var color as Number;
     var showWeather as Boolean;
     var statusRows as Array<Array<Number>>;
 
     function initialize() {
+        color = TimeHaloColors.colorForTheme(Application.Properties.getValue("ColorTheme"));
         showWeather = Application.Properties.getValue("ShowWeather") != false;
         statusRows = TimeHaloStatus.rowsForSelection(
             Application.Properties.getValue("ShowSteps") != false,
