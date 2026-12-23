@@ -41,11 +41,9 @@ class TimeHaloPalette {
     var minorTick as Number = 0x00B0BE;
     var hourHand as Number = 0x9CF5F8;
     var minuteHand as Number = 0x00DDEA;
-    var haloGlow as Number = 0x00727D;
     var haloOuter as Number = 0x00313A;
     var haloFill as Number = 0x005D68;
     var haloTrail as Number = 0x9AF4F8;
-    var haloHead as Number = 0xB2FAFF;
 
     function initialize(color as Number) {
         if (color == TimeHaloColors.DEFAULT_COLOR) {
@@ -57,10 +55,8 @@ class TimeHaloPalette {
         minorTick = TimeHaloColors.scale(color, 0.80f);
         hourHand = TimeHaloColors.lighten(color, 0.62f);
         minuteHand = color;
-        haloGlow = TimeHaloColors.scale(color, 0.52f);
         haloOuter = TimeHaloColors.scale(color, 0.24f);
         haloFill = TimeHaloColors.scale(color, 0.44f);
         haloTrail = TimeHaloColors.lighten(color, 0.60f);
-        haloHead = TimeHaloColors.lighten(color, 0.70f);
     }
 }

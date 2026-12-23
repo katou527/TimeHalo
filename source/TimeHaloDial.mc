@@ -4,7 +4,6 @@ import Toybox.Math;
 
 class TimeHaloDial {
     // Timing follows the reference GIF, excluding its final hold and loop reset.
-    const LIGHT_APPEAR_MS = 80;
     const SWEEP_START_MS = 120;
     const SWEEP_END_MS = 1200;
     const HANDS_APPEAR_MS = 800;
@@ -39,13 +38,10 @@ class TimeHaloDial {
         var sweep = 180.0f * sweepProgress * sweepProgress * (3.0f - 2.0f * sweepProgress);
         var brightness = highPower ? 1.0f : SLEEP_BRIGHTNESS;
 
-        if (elapsed < ANIMATION_DURATION_MS && highPower) {
-            var lightBrightness = progressBetween(elapsed, LIGHT_APPEAR_MS, SWEEP_START_MS) *
-                (1.0f - progressBetween(elapsed, LIGHT_FADE_START_MS, ANIMATION_DURATION_MS));
-            if (lightBrightness > 0.0f) {
-                drawHalo(dc, sweep, sweep, lightBrightness);
-                drawHalo(dc, sweep + 180.0f, sweep, lightBrightness);
-            }
+        if (highPower && elapsed > SWEEP_START_MS && elapsed < ANIMATION_DURATION_MS) {
+            var lightBrightness = 1.0f - progressBetween(elapsed, LIGHT_FADE_START_MS, ANIMATION_DURATION_MS);
+            drawHalo(dc, sweep, sweep, lightBrightness);
+            drawHalo(dc, sweep + 180.0f, sweep, lightBrightness);
         }
 
         drawTicks(dc, sweep, elapsed, brightness);
@@ -66,66 +62,51 @@ class TimeHaloDial {
 
     private function drawHalo(dc as Dc, headAngle as Float, sweep as Float, brightness as Float) as Void {
         var tail = sweep < HALO_TAIL_DEGREES ? sweep : HALO_TAIL_DEGREES;
-        var x = pointX(headAngle, HALO_RADIUS);
-        var y = pointY(headAngle, HALO_RADIUS);
-
-        // Paint the soft glow first so the bright edge joins the light head.
-        for (var ring = 6; ring >= 1; ring -= 1) {
-            var intensity = 1.0f - ring / 7.0f;
-            dc.setColor(TimeHaloColors.scale(_palette.haloGlow, brightness * intensity * intensity), Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(x, y, pixelSize(0.017f + ring * 0.0033f));
+        if (tail < 1.0f) {
+            return;
         }
 
-        if (tail >= 1.0f) {
-            // Layer three radial bands, darkening towards the trailing end.
-            // Angles are Garmin's CCW degrees from 3 o'clock.
-            drawHaloBand(dc, headAngle, tail, brightness, HALO_RADIUS, 0.052f, _palette.haloOuter);
-            drawHaloFill(dc, headAngle, tail, brightness);
-            drawHaloBand(dc, headAngle, tail, brightness, HALO_RADIUS, 0.012f, _palette.haloTrail);
-        }
-
-        dc.setColor(TimeHaloColors.scale(_palette.haloHead, brightness), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x, y, pixelSize(0.017f));
-    }
-
-    private function drawHaloFill(dc as Dc, headAngle as Float, tail as Float,
-                                  brightness as Float) as Void {
-        // Fill the sector to the bright outer trail explicitly. A small overlap
-        // prevents a gap from arc rasterization and coordinate rounding.
-        var inner = HALO_RADIUS - 0.112f;
-        var outer = HALO_RADIUS + 0.009f;
         var step = tail / HALO_SEGMENTS;
+        var outerHalfWidth = pixelSize(0.052f) / (2.0f * _radius);
+        var trailHalfWidth = pixelSize(0.012f) / (2.0f * _radius);
+        var startAngle = (headAngle - tail) * Math.PI / 180.0f;
+        var startX = Math.sin(startAngle) * _radius;
+        var startY = -Math.cos(startAngle) * _radius;
+
         for (var i = HALO_SEGMENTS - 1; i >= 0; i -= 1) {
-            var start = headAngle - (i + 1) * step;
-            var end = headAngle - i * step;
+            var endAngle = (headAngle - i * step) * Math.PI / 180.0f;
+            var endX = Math.sin(endAngle) * _radius;
+            var endY = -Math.cos(endAngle) * _radius;
             var remaining = 1.0f - (i + 0.5f) / HALO_SEGMENTS;
-            dc.setColor(TimeHaloColors.scale(_palette.haloFill, brightness * remaining * remaining),
-                        Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([
-                [pointX(start, inner), pointY(start, inner)],
-                [pointX(start, outer), pointY(start, outer)],
-                [pointX(end, outer), pointY(end, outer)],
-                [pointX(end, inner), pointY(end, inner)]
-            ]);
+            var intensity = brightness * remaining * remaining;
+
+            // All three layers share the same radial boundary at each end.
+            // This avoids arc angle rounding or caps advancing past the band.
+            drawHaloSector(dc, startX, startY, endX, endY,
+                HALO_RADIUS - outerHalfWidth, HALO_RADIUS + outerHalfWidth,
+                TimeHaloColors.scale(_palette.haloOuter, intensity));
+            drawHaloSector(dc, startX, startY, endX, endY,
+                HALO_RADIUS - 0.112f, HALO_RADIUS + 0.009f,
+                TimeHaloColors.scale(_palette.haloFill, intensity));
+            drawHaloSector(dc, startX, startY, endX, endY,
+                HALO_RADIUS - trailHalfWidth, HALO_RADIUS + trailHalfWidth,
+                TimeHaloColors.scale(_palette.haloTrail, intensity));
+
+            startX = endX;
+            startY = endY;
         }
     }
 
-    private function drawHaloBand(dc as Dc, headAngle as Float, tail as Float,
-                                  brightness as Float, radius as Float,
-                                  width as Float, color as Number) as Void {
-        dc.setPenWidth(pixelSize(width));
-        for (var i = HALO_SEGMENTS - 1; i >= 0; i -= 1) {
-            var start = headAngle - (i + 1) * tail / HALO_SEGMENTS;
-            var end = headAngle - i * tail / HALO_SEGMENTS;
-            var startDegree = arcDegree(start);
-            var endDegree = arcDegree(end);
-            if (startDegree != endDegree) {
-                var remaining = 1.0f - (i + 0.5f) / HALO_SEGMENTS;
-                dc.setColor(TimeHaloColors.scale(color, brightness * remaining * remaining), Graphics.COLOR_TRANSPARENT);
-                dc.drawArc(_centerX, _centerY, _radius * radius,
-                           Graphics.ARC_CLOCKWISE, startDegree, endDegree);
-            }
-        }
+    private function drawHaloSector(dc as Dc, startX as Float, startY as Float,
+                                    endX as Float, endY as Float, inner as Float,
+                                    outer as Float, color as Number) as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([
+            [_centerX + startX * inner, _centerY + startY * inner],
+            [_centerX + startX * outer, _centerY + startY * outer],
+            [_centerX + endX * outer, _centerY + endY * outer],
+            [_centerX + endX * inner, _centerY + endY * inner]
+        ]);
     }
 
     private function drawTicks(dc as Dc, sweep as Float, elapsed as Number,
@@ -184,10 +165,6 @@ class TimeHaloDial {
 
     private function pointY(angle as Float, radius as Float) as Float {
         return _centerY - Math.cos(angle * Math.PI / 180.0f) * _radius * radius;
-    }
-
-    private function arcDegree(angle as Float) as Number {
-        return ((450.0f - angle).toNumber()) % 360;
     }
 
     private function pixelSize(ratio as Float) as Number {
