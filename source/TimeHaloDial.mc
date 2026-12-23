@@ -156,7 +156,7 @@ class TimeHaloDial {
         var hourAngle = (hours % 12 + minutes / 60.0f) * 30.0f;
         var minuteAngle = minutes * 6.0f;
 
-        drawHand(dc, hourAngle, 0.535f, 0.022f, HOUR_COLOR, brightness);
+        drawHand(dc, hourAngle, 0.580f, 0.022f, HOUR_COLOR, brightness);
         drawHand(dc, minuteAngle, 0.820f, 0.014f, MINUTE_COLOR, brightness);
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
