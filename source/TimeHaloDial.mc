@@ -14,7 +14,7 @@ class TimeHaloDial {
     const HALO_RADIUS = 0.970f;
     const HALO_TAIL_DEGREES = 60.0f;
     const HALO_SEGMENTS = 16;
-    const SLEEP_BRIGHTNESS = 0.22f;
+    const SLEEP_BRIGHTNESS = 0.40f;
 
     private var _centerX as Float;
     private var _centerY as Float;
