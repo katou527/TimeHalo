@@ -1,0 +1,21 @@
+# Connect IQ build, test, and export output
+/bin/
+*.prg
+*.prg.debug.xml
+*.iq
+
+# Local VS Code settings
+/.vscode/settings.json
+
+# Connect IQ developer signing keys
+developer_key
+developer_key*.der
+developer_key*.pem
+
+# Python preview tool cache
+__pycache__/
+*.pyc
+
+# Windows Explorer metadata
+Thumbs.db
+Desktop.ini

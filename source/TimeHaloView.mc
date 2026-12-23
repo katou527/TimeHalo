@@ -1,65 +1,100 @@
-import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 class TimeHaloView extends WatchUi.WatchFace {
+    const FRAME_INTERVAL_MS = 50;
+
+    private var _timer as Timer.Timer;
+    private var _dial as TimeHaloDial? = null;
+    private var _visible as Boolean = false;
+    private var _animating as Boolean = false;
+    private var _firstFrame as Boolean = false;
+    private var _startedAt as Number = 0;
 
     function initialize() {
         WatchFace.initialize();
+        _timer = new Timer.Timer();
     }
 
-    // Load your resources here
     function onLayout(dc as Dc) as Void {
-        setLayout(Rez.Layouts.WatchFace(dc));
+        _dial = new TimeHaloDial(dc.getWidth(), dc.getHeight());
     }
 
-    // Called when this View is brought to the foreground. Restore
-    // the state of this View and prepare it to be shown. This includes
-    // loading resources into memory.
     function onShow() as Void {
+        _visible = true;
+        beginAnimation();
     }
 
-    // Update the view
+    function onExitSleep() as Void {
+        beginAnimation();
+    }
+
+    function onEnterSleep() as Void {
+        stopAnimation();
+        WatchUi.requestUpdate();
+    }
+
+    function onHide() as Void {
+        _visible = false;
+        stopAnimation();
+    }
+
+    private function beginAnimation() as Void {
+        if (!_visible || _animating ||
+            System.getDisplayMode() != System.DISPLAY_MODE_HIGH_POWER) {
+            return;
+        }
+
+        _firstFrame = true;
+        _animating = true;
+        // Timers must start in a high-power lifecycle callback.
+        _timer.start(method(:onAnimationTick), FRAME_INTERVAL_MS, true);
+        WatchUi.requestUpdate();
+    }
+
+    private function stopAnimation() as Void {
+        _timer.stop();
+        _animating = false;
+        _firstFrame = false;
+    }
+
+    function onAnimationTick() as Void {
+        if (!_visible || System.getDisplayMode() != System.DISPLAY_MODE_HIGH_POWER) {
+            stopAnimation();
+            return;
+        }
+        WatchUi.requestUpdate();
+    }
+
     function onUpdate(dc as Dc) as Void {
-        // Get the current time and format it correctly
-        var timeFormat = "$1$:$2$";
-        var clockTime = System.getClockTime();
-        var hours = clockTime.hour;
-        if (!System.getDeviceSettings().is24Hour) {
-            if (hours > 12) {
-                hours = hours - 12;
+        var highPower = System.getDisplayMode() == System.DISPLAY_MODE_HIGH_POWER;
+        if (!highPower && _animating) {
+            stopAnimation();
+        }
+
+        var elapsed = TimeHaloDial.ANIMATION_DURATION_MS;
+        if (_animating) {
+            if (_firstFrame) {
+                _startedAt = System.getTimer();
+                _firstFrame = false;
             }
-        } else {
-            if (Application.Properties.getValue("UseMilitaryFormat")) {
-                timeFormat = "$1$$2$";
-                hours = hours.format("%02d");
+            elapsed = System.getTimer() - _startedAt;
+            if (elapsed >= TimeHaloDial.ANIMATION_DURATION_MS) {
+                elapsed = TimeHaloDial.ANIMATION_DURATION_MS;
+                stopAnimation();
             }
         }
-        var timeString = Lang.format(timeFormat, [hours, clockTime.min.format("%02d")]);
 
-        // Update the view
-        var view = View.findDrawableById("TimeLabel") as Text;
-        view.setColor(Application.Properties.getValue("ForegroundColor") as Number);
-        view.setText(timeString);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.clear();
+        dc.setAntiAlias(true);
 
-        // Call the parent onUpdate function to redraw the layout
-        View.onUpdate(dc);
+        var dial = _dial as TimeHaloDial;
+        var clock = System.getClockTime();
+        dial.draw(dc, elapsed, clock.hour, clock.min, highPower);
+        dc.setAntiAlias(false);
     }
-
-    // Called when this View is removed from the screen. Save the
-    // state of this View here. This includes freeing resources from
-    // memory.
-    function onHide() as Void {
-    }
-
-    // The user has just looked at their watch. Timers and animations may be started here.
-    function onExitSleep() as Void {
-    }
-
-    // Terminate any active timers and prepare for slow updates.
-    function onEnterSleep() as Void {
-    }
-
 }
